@@ -1,557 +1,440 @@
-<!DOCTYPE html>
+<!doctype html>
 <html lang="ko">
-<head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
-    <title>인체공학 TV 최적 설치 높이 계산기</title>
-  <meta name="description" content="인체측정학과 SMPTE·THX 표준을 기반으로 거실 환경에 맞는 TV 최적 설치 높이를 계산하는 시뮬레이터" />
-  <meta property="og:type" content="website" />
-  <meta property="og:title" content="ErgoTV — 인체공학 TV 최적 설치 높이 계산기" />
-  <meta property="og:description" content="인체측정학과 SMPTE·THX 표준 기반으로 거실 환경에 맞는 TV 최적 설치 높이를 계산하는 시뮬레이터" />
-  <meta property="og:url" content="https://ergo-tv.vercel.app/" />
-  <meta property="og:image" content="https://ergo-tv.vercel.app/og.jpg" />
-  <meta property="og:image:width" content="1200" />
-  <meta property="og:image:height" content="630" />
-  <meta name="twitter:card" content="summary_large_image" />
-  <meta name="twitter:image" content="https://ergo-tv.vercel.app/og.jpg" />
-<style>
-        @import url('https://fonts.googleapis.com/css2?family=Noto+Sans+KR:wght=300;400;600;700&display=swap');
-        
-        body { 
-            font-family: 'Noto Sans KR', sans-serif; 
-            background-color: #f0f2f5; 
-            margin: 0; 
-            padding: 10px; 
-            color: #333; 
-        }
-     .container { 
-            max-width: 800px; 
-            margin: 0 auto; 
-            background: white; 
-            border-radius: 12px; 
-            box-shadow: 0 4px 15px rgba(0,0,0,0.1); 
-            overflow: hidden;
-            display: flex;
-            flex-direction: column;
-        }
-     .header {
-            background-color: #1a365d;
-            color: white;
-            padding: 12px 10px;
-            text-align: center;
-        }
-     .header h2 { 
-            margin: 0; 
-            font-size: clamp(14px, 4vw, 18px); 
-            font-weight: 700; 
-        }
-        
-     .input-grid {
-            display: grid;
-            grid-template-columns: repeat(4, 1fr);
-            gap: 4px;
-            padding: 12px 10px;
-            background: #f8fafc;
-            border-bottom: 1px solid #e2e8f0;
-        }
-     .grid-label {
-            font-size: clamp(10px, 2.8vw, 13px);
-            font-weight: 600;
-            color: #4a5568;
-            text-align: center;
-            line-height: 1.2;
-            display: flex;
-            align-items: center;
-            justify-content: center;
-        }
-     .grid-input input {
-            width: 100%;
-            padding: 8px 0;
-            text-align: center;
-            border: 1px solid #cbd5e0;
-            border-radius: 4px;
-            font-size: clamp(12px, 3.5vw, 15px);
-            font-weight: bold;
-            color: #2b6cb0;
-            box-sizing: border-box;
-            -moz-appearance: textfield;
-        }
-     .grid-input input::-webkit-outer-spin-button,
-     .grid-input input::-webkit-inner-spin-button {
-            -webkit-appearance: none;
-            margin: 0;
-        }
-     .tv-input-wrapper {
-            display: flex;
-            gap: 2px;
-        }
-
-     .error-msg {
-            background-color: #fed7d7;
-            color: #c53030;
-            padding: 10px;
-            text-align: center;
-            font-weight: bold;
-            font-size: clamp(11px, 3.2vw, 13px);
-            display: none;
-            border-bottom: 1px solid #feb2b2;
-        }
-
-     .svg-container {
-            width: 100%;
-            background: #fff;
-            padding: 10px 0;
-            display: flex;
-            justify-content: center;
-        }
-        svg {
-            width: 100%;
-            height: auto;
-            max-height: 38vh;
-        }
-     .anim-element { transition: all 0.4s cubic-bezier(0.25, 1, 0.5, 1); }
-
-     .recommend-bar {
-            display: flex; 
-            justify-content: space-between; 
-            align-items: center; 
-            background-color: #f8fafc; 
-            padding: 12px 15px; 
-            border-top: 1px solid #e2e8f0;
-            border-bottom: 4px solid #1a365d;
-       }
-     .width-input-group {
-            display: flex;
-            align-items: center;
-            gap: 10px;
-       }
-     .recommend-title {
-            font-size: clamp(10px, 2.8vw, 13px);
-            font-weight: 600;
-            color: #4a5568;
-       }
-     .width-input {
-            width: 75px; 
-            padding: 8px 0;
-            text-align: center;
-            border: 1px solid #cbd5e0;
-            border-radius: 4px;
-            font-size: clamp(12px, 3.5vw, 15px);
-            font-weight: bold;
-            color: #2b6cb0;
-            box-sizing: border-box;
-       }
-     .recommend-btn {
-            background-color: #1a365d; 
-            color: white; 
-            border: none; 
-            padding: 8px 14px; 
-            border-radius: 6px; 
-            font-weight: 700; 
-            font-size: 13px; 
-            cursor: pointer; 
-            box-shadow: 0 2px 4px rgba(0,0,0,0.1); 
-            transition: 0.2s;
-       }
-     .recommend-btn:hover { background-color: #112543; }
-
-     .result-box { 
-            background-color: #ebf8ff; 
-            border-top: 4px solid #3182ce; 
-            padding: 12px 20px; 
-        }
-     .result-box h3 { margin-top: 0; color: #2b6cb0; font-size: 15px; margin-bottom: 10px; border-bottom: 1px solid #bee3f8; padding-bottom: 6px;}
-     .result-item { display: flex; justify-content: space-between; margin-bottom: 5px; font-size: 13px; }
-     .highlight { font-weight: 700; color: #e53e3e; font-size: 15px; }
-
-     .academic-footer {
-            background-color: #f7fafc;
-            border-top: 1px solid #e2e8f0;
-            padding: 12px 20px;
-            font-size: 11px;
-            color: #4a5568;
-            line-height: 1.6;
-        }
-     .academic-footer h4 { margin: 0 0 6px 0; color: #2d3748; font-size: 12px; }
-     .formula-box { background: white; padding: 6px; border-radius: 4px; border: 1px solid #edf2f7; margin-bottom: 8px; font-family: serif; }
-     .citations { padding-left: 15px; margin: 0; }
-     .citations li { margin-bottom: 6px; }
-
-    </style>
-  <link rel="icon" type="image/png" sizes="64x64" href="favicon.png">
-</head>
-<body>
-
-<div class="container">
-    <div class="header">
-        <h2>동적 인체공학 TV 설치 좌표 시뮬레이터</h2>
-    </div>
-    
-    <div class="input-grid">
-        <div class="grid-label">TV인치|세로mm</div>
-        <div class="grid-label">거실층고(mm)</div>
-        <div class="grid-label">소파좌면(mm)</div>
-        <div class="grid-label">시청자신장(cm)</div>
-
-        <div class="grid-input tv-input-wrapper">
-            <input type="number" id="tvInch" value="75" oninput="onInchChange()" title="인치">
-            <input type="number" id="tvHeight" value="960" oninput="onHeightChange()" title="세로높이(mm)">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>ErgoTV — TV 설치 높이 계산기</title>
+    <meta
+      name="description"
+      content="앉은 눈높이와 TV 크기를 바탕으로 바닥부터 TV 중심, 상단, 하단까지의 높이를 계산하고 우리 집에 맞는 배치를 미리 보세요."
+    />
+    <meta property="og:type" content="website" />
+    <meta property="og:title" content="ErgoTV — TV 설치 높이 계산기" />
+    <meta
+      property="og:description"
+      content="눈높이에 맞는 TV 위치를 거실 사진과 측면 도면으로 비교해 보세요."
+    />
+    <meta property="og:url" content="https://ergo-tv.vercel.app/" />
+    <meta property="og:image" content="https://ergo-tv.vercel.app/og.jpg" />
+    <meta property="og:image:width" content="1200" />
+    <meta property="og:image:height" content="630" />
+    <meta name="twitter:card" content="summary_large_image" />
+    <meta name="twitter:image" content="https://ergo-tv.vercel.app/og.jpg" />
+    <meta name="theme-color" content="#f7f7f3" />
+    <link rel="icon" type="image/png" sizes="64x64" href="favicon.png" />
+    <link rel="preload" as="font" type="font/woff2" href="assets/type.woff2" crossorigin />
+    <link rel="stylesheet" href="style.css" />
+    <script defer src="measure.js"></script>
+    <script defer src="studio.js"></script>
+  </head>
+  <body>
+    <svg xmlns="http://www.w3.org/2000/svg" style="display: none" aria-hidden="true">
+      <symbol id="i-book-open" viewBox="0 0 24 24">
+        <path d="M12 5v16" />
+        <path
+          d="M20.001 19A2 2 0 0 0 22 17V5a2 2 0 0 0-1.999-2L16 3.002A5 5 0 0 0 12 5a5 5 0 0 0-4-2H4a2 2 0 0 0-2 2v12a2 2 0 0 0 1.999 2H8a5 5 0 0 1 4 2 5 5 0 0 1 4-2z"
+        />
+      </symbol>
+      <symbol id="i-rotate-ccw" viewBox="0 0 24 24">
+        <path d="M3 12a9 9 0 1 0 9-9 9.75 9.75 0 0 0-6.74 2.74L3 8" />
+        <path d="M3 3v5h5" />
+      </symbol>
+      <symbol id="i-download" viewBox="0 0 24 24">
+        <path d="M12 15V3" />
+        <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4" />
+        <path d="m7 10 5 5 5-5" />
+      </symbol>
+      <symbol id="i-monitor" viewBox="0 0 24 24">
+        <rect width="20" height="14" x="2" y="3" rx="2" />
+        <line x1="8" x2="16" y1="21" y2="21" />
+        <line x1="12" x2="12" y1="17" y2="21" />
+      </symbol>
+      <symbol id="i-armchair" viewBox="0 0 24 24">
+        <path d="M19 9V6a2 2 0 0 0-2-2H7a2 2 0 0 0-2 2v3" />
+        <path
+          d="M3 16a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2v-5a2 2 0 0 0-4 0v1.5a.5.5 0 0 1-.5.5h-9a.5.5 0 0 1-.5-.5V11a2 2 0 0 0-4 0z"
+        />
+        <path d="M5 18v2" />
+        <path d="M19 18v2" />
+      </symbol>
+      <symbol id="i-ruler" viewBox="0 0 24 24">
+        <path
+          d="M21.3 15.3a2.4 2.4 0 0 1 0 3.4l-2.6 2.6a2.4 2.4 0 0 1-3.4 0L2.7 8.7a2.41 2.41 0 0 1 0-3.4l2.6-2.6a2.41 2.41 0 0 1 3.4 0Z"
+        />
+        <path d="m14.5 12.5 2-2" />
+        <path d="m11.5 9.5 2-2" />
+        <path d="m8.5 6.5 2-2" />
+        <path d="m17.5 15.5 2-2" />
+      </symbol>
+      <symbol id="i-move-vertical" viewBox="0 0 24 24">
+        <path d="M12 2v20" />
+        <path d="m8 18 4 4 4-4" />
+        <path d="m8 6 4-4 4 4" />
+      </symbol>
+      <symbol id="i-arrow-up-to-line" viewBox="0 0 24 24">
+        <path d="M5 3h14" />
+        <path d="m18 13-6-6-6 6" />
+        <path d="M12 7v14" />
+      </symbol>
+      <symbol id="i-arrow-down-to-line" viewBox="0 0 24 24">
+        <path d="M12 17V3" />
+        <path d="m6 11 6 6 6-6" />
+        <path d="M19 21H5" />
+      </symbol>
+      <symbol id="i-info" viewBox="0 0 24 24">
+        <circle cx="12" cy="12" r="10" />
+        <path d="M12 16v-4" />
+        <path d="M12 8h.01" />
+      </symbol>
+      <symbol id="i-tv" viewBox="0 0 24 24">
+        <path d="m17 2-5 5-5-5" />
+        <rect width="20" height="15" x="2" y="7" rx="2" />
+      </symbol>
+      <symbol id="i-circle-question-mark" viewBox="0 0 24 24">
+        <circle cx="12" cy="12" r="10" />
+        <path d="M9 9.5a3 2.5 0 0 1 6 0c0 2-2 2-3 3.5" />
+        <path d="M12 17h.01" />
+      </symbol>
+      <symbol id="i-eye" viewBox="0 0 24 24">
+        <path
+          d="M2.062 12.348a1 1 0 0 1 0-.696 10.75 10.75 0 0 1 19.876 0 1 1 0 0 1 0 .696 10.75 10.75 0 0 1-19.876 0"
+        />
+        <circle cx="12" cy="12" r="3" />
+      </symbol>
+      <symbol id="i-scan-line" viewBox="0 0 24 24">
+        <path d="M3 7V5a2 2 0 0 1 2-2h2" />
+        <path d="M17 3h2a2 2 0 0 1 2 2v2" />
+        <path d="M21 17v2a2 2 0 0 1-2 2h-2" />
+        <path d="M7 21H5a2 2 0 0 1-2-2v-2" />
+        <path d="M7 12h10" />
+      </symbol>
+      <symbol id="i-arrow-left-right" viewBox="0 0 24 24">
+        <path d="M8 3 4 7l4 4" />
+        <path d="M4 7h16" />
+        <path d="m16 21 4-4-4-4" />
+        <path d="M20 17H4" />
+      </symbol>
+      <symbol id="i-scaling" viewBox="0 0 24 24">
+        <path d="M12 3H5a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2v-7" />
+        <path d="M14 15H9v-5" />
+        <path d="M16 3h5v5" />
+        <path d="M21 3 9 15" />
+      </symbol>
+      <symbol id="i-chevron-right" viewBox="0 0 24 24"><path d="m9 18 6-6-6-6" /></symbol>
+      <symbol id="i-shield-check" viewBox="0 0 24 24">
+        <path
+          d="M20 13c0 5-3.5 7.5-7.66 8.95a1 1 0 0 1-.67-.01C7.5 20.5 4 18 4 13V6a1 1 0 0 1 1-1c2 0 4.5-1.2 6.24-2.72a1.17 1.17 0 0 1 1.52 0C14.51 3.81 17 5 19 5a1 1 0 0 1 1 1z"
+        />
+        <path d="m9 12 2 2 4-4" />
+      </symbol>
+      <symbol id="i-x" viewBox="0 0 24 24">
+        <path d="M18 6 6 18" />
+        <path d="m6 6 12 12" />
+      </symbol>
+    </svg>
+    <header>
+      <div class="bar">
+        <div class="identity">
+          <span class="brand"
+            ><svg class="logo" viewBox="0 0 36 32" aria-hidden="true">
+              <rect x="2" y="3" width="32" height="22" rx="5" />
+              <path d="M12 30H24M9 14h5m8 0h5M18 10v8" /></svg
+            >Ergo<span>TV</span></span
+          >
+          <h1>TV 설치 높이 계산기</h1>
         </div>
-        <div class="grid-input"><input type="number" id="ceilingH" value="2300" oninput="updateAll()"></div>
-        <div class="grid-input"><input type="number" id="sofaH" value="380" oninput="updateAll()"></div>
-        <div class="grid-input"><input type="number" id="userH" value="168" min="0" max="200" oninput="updateAll()"></div>
-    </div>
-
-    <div id="errorMsg" class="error-msg"></div>
-
-    <div class="svg-container">
-        <svg id="roomSvg" viewBox="0 0 4200 2500" preserveAspectRatio="xMidYMid meet">
-            <defs>
-                <marker id="arrowhead" markerWidth="10" markerHeight="7" refX="0" refY="3.5" orient="auto">
-                    <polygon points="0 0, 10 3.5, 0 7" fill="#718096" />
-                </marker>
-                <marker id="arrowhead-start" markerWidth="10" markerHeight="7" refX="10" refY="3.5" orient="auto">
-                    <polygon points="10 0, 0 3.5, 10 7" fill="#718096" />
-                </marker>
-            </defs>
-
-            <rect x="0" y="0" width="10000" height="2500" fill="#f7fafc" />
-            <line id="svgTopLine" class="anim-element" x1="200" y1="100" x2="3800" y2="100" stroke="#cbd5e0" stroke-width="20" stroke-linecap="round"/> 
-            <line id="svgBottomLine" class="anim-element" x1="200" y1="2400" x2="3800" y2="2400" stroke="#a0aec0" stroke-width="30" stroke-linecap="round"/> 
-            <line id="svgLeftWall" x1="200" y1="100" x2="200" y2="2400" stroke="#cbd5e0" stroke-width="20" /> 
-            <line id="svgRightWall" class="anim-element" x1="3800" y1="100" x2="3800" y2="2400" stroke="#cbd5e0" stroke-width="20" /> 
-            
-            <rect id="svgTv" class="anim-element" x="210" y="920" width="60" height="960" fill="#2d3748" rx="10" />
-            
-            <path id="svgSofa" class="anim-element" fill="#e2e8f0" stroke="#a0aec0" stroke-width="5"/>
-            
-            <g id="svgPerson" class="anim-element">
-                <circle id="personHead" fill="#4a5568" /> 
-                <circle id="personEye" fill="#ecc94b" /> 
-                <path id="personTorso" fill="none" stroke="#4a5568" stroke-linecap="round" /> 
-                <path id="personLegs" fill="none" stroke="#4a5568" stroke-linecap="round" stroke-linejoin="round" /> 
-                <path id="personArm" fill="none" stroke="#4a5568" stroke-linecap="round" /> 
-            </g>
-
-            <line id="svgSightLine" class="anim-element" stroke="#e53e3e" stroke-width="8" stroke-dasharray="20, 15" />
-
-            <line id="lineTvHeight" class="anim-element" x1="120" x2="120" y1="2400" stroke="#718096" stroke-width="6" marker-end="url(#arrowhead)" marker-start="url(#arrowhead-start)" />
-            <text id="txtTvHeight" class="anim-element" x="100" fill="#4a5568" font-size="70" font-weight="bold" text-anchor="middle"></text>
-
-            <line id="lineEyeHeight" class="anim-element" stroke="#718096" stroke-width="6" marker-end="url(#arrowhead)" marker-start="url(#arrowhead-start)" />
-            <text id="txtEyeHeight" class="anim-element" fill="#4a5568" font-size="70" font-weight="bold" text-anchor="middle"></text>
-
-            <line id="lineCeiling" class="anim-element" x1="50" x2="50" y1="2400" stroke="#cbd5e0" stroke-width="4" marker-end="url(#arrowhead)" marker-start="url(#arrowhead-start)" />
-            <text id="txtCeiling" class="anim-element" x="30" fill="#a0aec0" font-size="60" text-anchor="middle"></text>
-        </svg>
-    </div>
-
-    <div class="recommend-bar">
-        <div class="width-input-group">
-            <span class="recommend-title">거실폭(mm)</span>
-            <input type="number" id="roomWidth" class="width-input" value="3800" min="1000" max="40000" oninput="updateAll()">
+        <nav>
+          <button id="guide" aria-label="계산 기준">
+            <svg aria-hidden="true"><use href="#i-book-open" /></svg><span>계산 기준</span></button
+          ><button id="reset" aria-label="초기화">
+            <svg aria-hidden="true"><use href="#i-rotate-ccw" /></svg><span>초기화</span></button
+          ><button id="save" class="primary">
+            <svg aria-hidden="true"><use href="#i-download" /></svg>결과 저장
+          </button>
+        </nav>
+      </div>
+    </header>
+    <main>
+      <section class="preview" aria-label="설치 미리보기">
+        <div id="stage">
+          <div id="front">
+            <img id="room" alt="" width="1536" height="1024" src="assets/lounge.webp" fetchpriority="high" />
+            <div id="screen">
+              <img id="landscape" src="assets/alps.webp" alt="설치 위치에 맞춰 배치된 TV" />
+            </div>
+            <div id="dimension" aria-hidden="true">
+              <div class="hline"></div>
+              <div class="vline"><b id="dimensionText"></b></div>
+            </div>
+          </div>
+          <div id="side" hidden>
+            <svg id="plan" viewBox="0 0 750 500" role="img" aria-label="TV와 시청자의 측면 배치도">
+              <defs>
+                <pattern id="grid" width="25" height="25" patternUnits="userSpaceOnUse">
+                  <path d="M 25 0 H 0 V 25" fill="none" stroke="#384d4411" />
+                </pattern>
+              </defs>
+              <rect width="750" height="500" fill="url(#grid)" />
+              <path
+                id="architecture"
+                d="M102 101H662M102 100V397H662"
+                stroke="#a3a398"
+                stroke-width="2"
+                fill="none"
+              />
+              <g fill="#505c56" font-weight="550" font-size="16">
+                <text id="sideCeiling" x="375" y="90" text-anchor="middle" />
+                <text id="sideDistance" x="381" y="450" text-anchor="middle" />
+                <text id="sideAngle" x="381" y="475" text-anchor="middle" />
+              </g>
+              <path
+                id="distLine"
+                d="M121 420H618 M121 415v10 M618 415v10"
+                stroke="#77897e"
+                fill="none"
+                stroke-width="1.4"
+              />
+              <rect id="tvEdge" x="107" width="13" rx="3" fill="#202c2c" />
+              <g id="viewer"></g>
+              <g id="sight">
+                <path id="cone" fill="#43857522" />
+                <path id="ray" stroke="#087366" stroke-width="2" stroke-dasharray="6 4" />
+                <circle id="pupil" cx="618" r="4" fill="#0c584d" stroke="white" stroke-width="2" />
+                <g text-anchor="middle" font-size="16" fill="#185b50" font-weight="650">
+                  <text id="leftLabel" x="57" />
+                  <text id="rightLabel" x="697" />
+                </g>
+              </g>
+            </svg>
+          </div>
+          <div class="overlay">
+            <div class="switch" id="views">
+              <button data-view="front" aria-pressed="true">
+                <svg aria-hidden="true"><use href="#i-monitor" /></svg>정면</button
+              ><button data-view="side" aria-pressed="false">
+                <svg aria-hidden="true"><use href="#i-armchair" /></svg>측면
+              </button>
+            </div>
+            <button id="dims" aria-pressed="true">
+              <svg aria-hidden="true"><use href="#i-ruler" /></svg>치수
+            </button>
+          </div>
+          <div class="photoFoot">
+            <span id="tvTag"></span
+            ><button id="adjust">
+              <svg aria-hidden="true"><use href="#i-move-vertical" /></svg
+              ><span id="adjustLabel">높이 조절</span>
+            </button>
+          </div>
+          <div id="error" role="alert" hidden></div>
         </div>
-        <button class="recommend-btn" onclick="recommendOptimalSize()">최적 크기 추천 ☑️</button>
-    </div>
-
-    <div class="result-box">
-        <h3>분석 결과 (단위: mm)</h3>
-        <div class="result-item"><span>동적 눈높이 (Eye Level):</span> <span id="resEyeLevel"></span></div>
-        <div class="result-item"><span>공간 중심축 (Center):</span> <span id="resGeomCenter"></span></div>
-        <div class="result-item" style="margin-top: 10px; padding-top: 10px; border-top: 1px dashed #bee3f8;">
-            <span>📺 <b>TV 정중앙 타공점:</b></span> <span class="highlight" id="resTargetCenter"></span>
+        <section class="result" aria-label="바닥 기준 높이" aria-live="polite">
+          <div class="metrics">
+            <div class="focus">
+              <h2 id="resultTitle">권장 TV 중심 높이</h2>
+              <strong id="center"></strong><span>mm</span>
+            </div>
+            <div>
+              <h3>
+                <svg aria-hidden="true"><use href="#i-arrow-up-to-line" /></svg>TV 상단
+              </h3>
+              <strong id="top"></strong><span>mm</span>
+            </div>
+            <div>
+              <h3>
+                <svg aria-hidden="true"><use href="#i-arrow-down-to-line" /></svg>TV 하단
+              </h3>
+              <strong id="bottom"></strong><span>mm</span>
+            </div>
+          </div>
+          <div class="detail">
+            <svg aria-hidden="true"><use href="#i-info" /></svg><span id="explain"></span>
+          </div>
+        </section>
+      </section>
+      <form id="controls" class="card" novalidate>
+        <div id="tabs" aria-label="설치 조건">
+          <button aria-pressed="true" aria-controls="tvPanel">
+            <svg aria-hidden="true"><use href="#i-tv" /></svg>TV 크기
+          </button>
+          <button aria-pressed="false" aria-controls="seatPanel">
+            <svg aria-hidden="true"><use href="#i-armchair" /></svg>시청 자세
+          </button>
+          <button aria-pressed="false" aria-controls="distancePanel">
+            <svg aria-hidden="true"><use href="#i-scan-line" /></svg>거리
+          </button>
         </div>
-        <div class="result-item"><span>화면 상단 끝:</span> <span id="resTop"></span></div>
-        <div class="result-item"><span>화면 하단 끝:</span> <span id="resBottom"></span></div>
-    </div>
-
-    <div class="academic-footer">
-        <h4>🔬 공학적 산출 근거 (Ergonomics)</h4>
-        <div class="formula-box">
-            <li>[좌식 고려] 소파높이가 0일 경우, 바닥 좌식 시청 모드로 전환됩니다.</li>
-            <li>[산출 공식] Eye Level(EL) = Stature × 0.43 (안정성, 경추앙각 보호)</li> 
-        </div>
-        <ul class="citations">
-            <li>
-                <a href="https://sizekorea.kr" target="_blank">국가기술표준원 Size Korea</a> 한국인 연령별 앉은 눈높이 비율 표준 적용 
-            </li>
-            <li>
-                <a href="https://www.smpte.org" target="_blank">SMPTE EG-18</a> 및 <a href="https://www.thx.com" target="_blank">THX</a> 시각적 앙각 한계선(최대 15도 이하) 최적화 기준
-            </li>
-        </ul>
-    </div>
-</div>
-
-<script>
-    function onInchChange() {
-        const tvInch = parseFloat(document.getElementById('tvInch').value) || 0;
-        const calculatedHeight = Math.round((tvInch * 25.4 * 0.4903) + 26);
-        document.getElementById('tvHeight').value = calculatedHeight;
-        updateAll();
-    }
-
-    function onHeightChange() {
-        const h = parseFloat(document.getElementById('tvHeight').value) || 0;
-        const estimatedInch = Math.round((h - 26) / (25.4 * 0.4903));
-        document.getElementById('tvInch').value = estimatedInch;
-        updateAll();
-    }
-
-    function recommendOptimalSize() {
-        let roomWidthMm = parseFloat(document.getElementById('roomWidth').value) || 3800;
-        let ceilingHMm = parseFloat(document.getElementById('ceilingH').value) || 2300;
-        let optimalInch;
-
-        if (roomWidthMm > ceilingHMm * 3) {
-            let maxTvHeightMm = ceilingHMm - 400; 
-            let optimalInchRaw = (maxTvHeightMm - 26) / (25.4 * 0.4903);
-            optimalInch = Math.round(optimalInchRaw / 5) * 5;
-
-            alert(`⚠️ [초대형 공간 감지]\n입력하신 거실 폭(${roomWidthMm}mm)은 천장고(${ceilingHMm}mm)의 3배를 초과하는 광활한 공간입니다.\n\n이 조건에서 시야각 공식만 적용 시 물리적으로 실현 불가능한 크기가 도출됩니다.\n\n따라서 천장과 바닥면에 상하 200mm의 구조 안전 여백을 둔 실질적인 최대 설치 크기인 [ ${optimalInch}인치 ]를 완벽 추천합니다!`);
-        } else {
-            let effectiveDistanceMm = roomWidthMm - 360; 
-            let effectiveDistanceInch = effectiveDistanceMm / 25.4;
-            let optimalInchRaw = effectiveDistanceInch / 1.6;
-            optimalInch = Math.round(optimalInchRaw / 5) * 5;
-
-            alert(`입력하신 거실 폭(${roomWidthMm}mm) 기준\n\n눈동자 피로도가 가장 낮은 SMPTE 인체공학적 최적 TV 크기는 [ ${optimalInch}인치 ] 입니다!\n(입력창에 자동 적용되었습니다.)`);
-        }
-
-        document.getElementById('tvInch').value = optimalInch;
-        onInchChange(); 
-    }
-
-    function updateAll() {
-        let ceilingH = parseFloat(document.getElementById('ceilingH').value) || 2300;
-        let sofaH = parseFloat(document.getElementById('sofaH').value) || 0;
-        let userH = parseFloat(document.getElementById('userH').value) || 0;
-        let tvHeightMm = parseFloat(document.getElementById('tvHeight').value) || 960;
-        let tvInch = parseFloat(document.getElementById('tvInch').value) || 75;
-        let roomW = parseFloat(document.getElementById('roomWidth').value) || 3800;
-
-        if (tvInch < 0) { tvInch = Math.abs(tvInch); document.getElementById('tvInch').value = tvInch; }
-        if (tvHeightMm < 0) { tvHeightMm = Math.abs(tvHeightMm); document.getElementById('tvHeight').value = tvHeightMm; }
-        if (ceilingH < 0) { ceilingH = Math.abs(ceilingH); document.getElementById('ceilingH').value = ceilingH; }
-        if (sofaH < 0) { sofaH = 0; document.getElementById('sofaH').value = 0; }
-        if (userH < 0) { userH = 0; document.getElementById('userH').value = 0; }
-        if (userH > 200) { userH = 200; document.getElementById('userH').value = 200; }
-        
-        if (roomW < 0) { roomW = 1000; document.getElementById('roomWidth').value = 1000; }
-        if (roomW > 40000) { roomW = 40000; document.getElementById('roomWidth').value = 40000; }
-
-        const errorMsgBox = document.getElementById('errorMsg');
-        const svgTv = document.getElementById('svgTv');
-        let isError = false;
-
-        const maxSofaH = Math.round(ceilingH - ((userH * 10) / 2));
-        
-        if (sofaH > maxSofaH && userH > 0) {
-            errorMsgBox.innerHTML = `⚠️ <b>설치 불가:</b> 소파 높이(${sofaH}mm)가 너무 높아 머리가 천장에 닿습니다!<br>(최대 허용 소파 높이: ${maxSofaH}mm)`;
-            errorMsgBox.style.display = 'block';
-            svgTv.setAttribute('fill', '#e53e3e');
-            isError = true;
-        } else if (tvHeightMm >= ceilingH) {
-            errorMsgBox.innerHTML = `⚠️ <b>설치 불가:</b> TV 세로 높이(${tvHeightMm}mm)가 천장고(${ceilingH}mm)를 초과합니다!`;
-            errorMsgBox.style.display = 'block';
-            svgTv.setAttribute('fill', '#e53e3e');
-            isError = true;
-        } else {
-            errorMsgBox.style.display = 'none';
-            svgTv.setAttribute('fill', '#2d3748'); 
-        }
-
-        let dynamicSeatH = 0;
-        let eyeLevel = 0;
-
-        if (sofaH > 0) {
-            const foamCompression = userH > 120? 40 : 10; 
-            dynamicSeatH = sofaH - foamCompression;
-            const sittingEyeH = Math.round(userH * 10 * 0.43); 
-            eyeLevel = dynamicSeatH + sittingEyeH;
-        } else {
-            dynamicSeatH = 0;
-            eyeLevel = Math.round(userH * 10 * 0.43); 
-        }
-
-        const geomCenter = Math.round(ceilingH / 2);
-        let targetCenter = geomCenter;
-        if (Math.abs(eyeLevel - geomCenter) > 150) {
-            targetCenter = eyeLevel; 
-        }
-
-        let tvTop = targetCenter + Math.round(tvHeightMm / 2);
-        let tvBottom = targetCenter - Math.round(tvHeightMm / 2);
-
-        if (tvBottom < 0) {
-            const shift = 0 - tvBottom;
-            tvBottom += shift; tvTop += shift; targetCenter += shift;
-        }
-        if (tvTop > ceilingH) {
-            const shift = tvTop - ceilingH;
-            tvTop -= shift; tvBottom -= shift; targetCenter -= shift;
-        }
-
-        document.getElementById('resEyeLevel').innerText = userH > 0? eyeLevel + " mm" : "0 mm (시청자 없음)";
-        document.getElementById('resGeomCenter').innerText = geomCenter + " mm";
-        document.getElementById('resTargetCenter').innerText = targetCenter + " mm";
-        document.getElementById('resTop').innerText = tvTop + " mm";
-        document.getElementById('resBottom').innerText = tvBottom + " mm";
-
-        const floorY = 2400;
-        const ceilingY = floorY - ceilingH;
-        const X_end = 200 + roomW;
-
-        document.getElementById('roomSvg').setAttribute('viewBox', `0 0 ${X_end + 350} 2500`);
-
-        document.getElementById('svgTopLine').setAttribute('x2', X_end);
-        document.getElementById('svgBottomLine').setAttribute('x2', X_end);
-        document.getElementById('svgRightWall').setAttribute('x1', X_end);
-        document.getElementById('svgRightWall').setAttribute('x2', X_end);
-
-        // --- 천장고선 자바스크립트 수직 동기화 강제 적용 ---
-        const lineCeiling = document.getElementById('lineCeiling');
-        lineCeiling.setAttribute('x1', '50');
-        lineCeiling.setAttribute('x2', '50');
-        lineCeiling.setAttribute('y1', floorY);
-        lineCeiling.setAttribute('y2', ceilingY);
-
-        document.getElementById('txtCeiling').textContent = ceilingH + " mm";
-        document.getElementById('txtCeiling').setAttribute('x', '30');
-        document.getElementById('txtCeiling').setAttribute('y', ceilingY + (ceilingH/2));
-        document.getElementById('txtCeiling').setAttribute('transform', `rotate(-90 30 ${ceilingY + (ceilingH/2)})`);
-
-        const tvY = floorY - tvTop;
-        const tvCenterY = floorY - targetCenter;
-        svgTv.setAttribute('height', tvHeightMm);
-        svgTv.setAttribute('y', tvY);
-
-        // --- TV 높이선 자바스크립트 수직 동기화 강제 적용 ---
-        const lineTvHeight = document.getElementById('lineTvHeight');
-        lineTvHeight.setAttribute('x1', '120');
-        lineTvHeight.setAttribute('x2', '120');
-        lineTvHeight.setAttribute('y1', floorY);
-        lineTvHeight.setAttribute('y2', tvCenterY);
-
-        document.getElementById('txtTvHeight').textContent = targetCenter + " mm";
-        document.getElementById('txtTvHeight').setAttribute('x', '100');
-        document.getElementById('txtTvHeight').setAttribute('y', tvCenterY + (targetCenter/2));
-        document.getElementById('txtTvHeight').setAttribute('transform', `rotate(-90 100 ${tvCenterY + (targetCenter/2)})`);
-
-        const svgPersonG = document.getElementById('svgPerson');
-        const personHead = document.getElementById('personHead');
-        const personEye = document.getElementById('personEye');
-        const personTorso = document.getElementById('personTorso');
-        const personLegs = document.getElementById('personLegs');
-        const personArm = document.getElementById('personArm');
-        const svgSofa = document.getElementById('svgSofa');
-        const svgSightLine = document.getElementById('svgSightLine');
-
-        if (userH <= 0) {
-            svgPersonG.style.display = 'none';
-            svgSightLine.style.display = 'none';
-            document.getElementById('lineEyeHeight').style.display = 'none';
-            document.getElementById('txtEyeHeight').style.display = 'none';
-            svgSofa.style.display = 'none';
-        } else {
-            svgPersonG.style.display = 'block';
-            svgSightLine.style.display = 'block';
-            document.getElementById('lineEyeHeight').style.display = 'block';
-            document.getElementById('txtEyeHeight').style.display = 'block';
-
-            const stature = userH * 10; 
-            const headRadius = Math.max(30, stature * 0.045); 
-            const eyeXOffset = headRadius * 0.45;
-            const eyeYOffset = headRadius * 0.12;
-            const torsoWidth = Math.max(12, stature * 0.022); 
-            const armWidth = Math.max(8, stature * 0.016);
-            const sittingEyeH = Math.round(stature * 0.43);
-
-            let X_hip, Y_hip, X_eye, Y_eye;
-
-            if (sofaH > 0) {
-                svgSofa.style.display = 'block';
-                const sofaTopY = floorY - sofaH;
-                const sofaPath = `M ${X_end - 10} ${floorY} L ${X_end - 10} ${sofaTopY - 400} L ${X_end - 160} ${sofaTopY - 400} L ${X_end - 160} ${sofaTopY} L ${X_end - 850} ${sofaTopY} L ${X_end - 850} ${floorY} Z`;
-                svgSofa.setAttribute('d', sofaPath);
-
-                X_hip = X_end - 250; 
-                Y_hip = floorY - (isError? (sofaH - (userH > 120? 40 : 10)) : dynamicSeatH);
-                X_eye = X_hip - 40; 
-                Y_eye = Y_hip - sittingEyeH;
-
-                personHead.setAttribute('cx', X_eye + 40);
-                personHead.setAttribute('cy', Y_eye);
-                personHead.setAttribute('r', headRadius);
-
-                personEye.setAttribute('cx', X_eye + 40 - eyeXOffset);
-                personEye.setAttribute('cy', Y_eye - eyeYOffset);
-                personEye.setAttribute('r', Math.max(6, headRadius * 0.18));
-
-                const neckY = Y_eye + headRadius;
-                personTorso.setAttribute('stroke-width', torsoWidth);
-                personTorso.setAttribute('d', `M ${X_eye + 15} ${neckY} L ${X_hip} ${Y_hip}`);
-
-                const thighLength = Math.max(120, stature * 0.25);
-                const X_knee = X_hip - thighLength;
-                personLegs.setAttribute('stroke-width', torsoWidth);
-                personLegs.setAttribute('d', `M ${X_hip} ${Y_hip} L ${X_knee} ${Y_hip} L ${X_knee} ${floorY}`);
-
-                const shoulderY = neckY + 40;
-                personArm.setAttribute('stroke-width', armWidth);
-                personArm.setAttribute('d', `M ${X_eye + 10} ${shoulderY} L ${X_hip - 160} ${Y_hip - 30}`);
-
-            } else {
-                svgSofa.style.display = 'none';
-
-                X_hip = X_end - 100; 
-                Y_hip = floorY;
-                X_eye = X_hip - 30;
-                Y_eye = floorY - eyeLevel;
-
-                personHead.setAttribute('cx', X_eye + 30);
-                personHead.setAttribute('cy', Y_eye);
-                personHead.setAttribute('r', headRadius);
-
-                personEye.setAttribute('cx', X_eye + 30 - eyeXOffset);
-                personEye.setAttribute('cy', Y_eye - eyeYOffset);
-                personEye.setAttribute('r', Math.max(6, headRadius * 0.18));
-
-                const neckY = Y_eye + headRadius;
-                personTorso.setAttribute('stroke-width', torsoWidth);
-                personTorso.setAttribute('d', `M ${X_eye + 15} ${neckY} Q ${X_hip - 10} ${Y_hip - 180} ${X_hip} ${Y_hip}`);
-
-                const crossedLegsWidth = Math.max(180, stature * 0.23);
-                personLegs.setAttribute('stroke-width', torsoWidth);
-                personLegs.setAttribute('d', `M ${X_hip} ${floorY} Q ${X_hip - crossedLegsWidth} ${floorY - 110} ${X_hip - crossedLegsWidth * 1.8} ${floorY} M ${X_hip - crossedLegsWidth * 0.4} ${floorY} Q ${X_hip - crossedLegsWidth * 1.2} ${floorY - 80} ${X_hip - crossedLegsWidth * 1.5} ${floorY}`);
-
-                const shoulderY = neckY + 40;
-                personArm.setAttribute('stroke-width', armWidth);
-                personArm.setAttribute('d', `M ${X_eye + 10} ${shoulderY} L ${X_hip - crossedLegsWidth * 0.9} ${floorY - 30}`);
-            }
-
-            const currentEyeY = floorY - eyeLevel;
-
-            document.getElementById('lineEyeHeight').setAttribute('x1', X_end + 100);
-            document.getElementById('lineEyeHeight').setAttribute('x2', X_end + 100);
-            document.getElementById('lineEyeHeight').setAttribute('y1', floorY);
-            document.getElementById('lineEyeHeight').setAttribute('y2', currentEyeY);
-            
-            document.getElementById('txtEyeHeight').textContent = eyeLevel + " mm";
-            document.getElementById('txtEyeHeight').setAttribute('x', X_end + 150);
-            document.getElementById('txtEyeHeight').setAttribute('y', currentEyeY + (eyeLevel/2));
-            document.getElementById('txtEyeHeight').setAttribute('transform', `rotate(90 ${X_end + 150} ${currentEyeY + (eyeLevel/2)})`);
-
-            const pupilX = X_eye + (sofaH > 0? 50 : 40) - eyeXOffset;
-            const pupilY = currentEyeY - eyeYOffset;
-            svgSightLine.setAttribute('x1', pupilX);
-            svgSightLine.setAttribute('y1', pupilY);
-            svgSightLine.setAttribute('x2', 270);
-            svgSightLine.setAttribute('y2', tvCenterY);
-        }
-    }
-
-    window.onload = updateAll;
-</script>
-
-</body>
+        <section id="tvPanel" class="selected">
+          <div class="title">
+            <h2>
+              <svg aria-hidden="true"><use href="#i-tv" /></svg>TV 크기
+            </h2>
+            <label class="field inch"
+              ><input
+                type="number"
+                step="any"
+                id="tvInch"
+                aria-label="TV 크기"
+                value="75"
+                inputmode="decimal"
+              /><span>인치</span></label
+            >
+          </div>
+          <input type="range" id="scale" min="10" max="200" value="75" aria-label="TV 인치 조절" />
+          <div class="presets" id="quick">
+            <button data-inch="55">55″</button><button data-inch="65">65″</button
+            ><button data-inch="75">75″</button><button data-inch="85">85″</button
+            ><button data-inch="98">98″</button>
+          </div>
+          <div class="pair">
+            <div>
+              <div class="row">
+                <label for="tvHeight">TV 세로</label
+                ><button id="auto" title="16:9 화면 비율로 다시 계산">자동</button>
+              </div>
+              <div class="field">
+                <input
+                  id="tvHeight"
+                  aria-label="TV 세로"
+                  type="number"
+                  inputmode="numeric"
+                  value="934"
+                /><span>mm</span>
+              </div>
+            </div>
+            <label
+              >천장 높이
+              <div class="field">
+                <input id="ceilingH" type="number" inputmode="numeric" value="2300" /><span>mm</span>
+              </div></label
+            >
+          </div>
+        </section>
+        <section id="seatPanel">
+          <div class="title">
+            <h2>
+              <svg aria-hidden="true"><use href="#i-armchair" /></svg>시청 자세
+            </h2>
+            <button id="measureGuide" class="textlink">
+              측정 방법<svg aria-hidden="true"><use href="#i-circle-question-mark" /></svg>
+            </button>
+          </div>
+          <div class="switch" id="modes">
+            <button data-mode="sofa" aria-pressed="true">소파</button
+            ><button data-mode="floor" aria-pressed="false">바닥</button
+            ><button data-mode="measured" aria-pressed="false">눈높이 실측</button>
+          </div>
+          <div class="pair" id="estimated">
+            <label
+              >시청자 키
+              <div class="field">
+                <input id="userH" type="number" inputmode="decimal" value="168" step="any" /><span>cm</span>
+              </div></label
+            >
+            <label
+              >앉은 좌면 높이
+              <div class="field">
+                <input id="sofaH" type="number" inputmode="numeric" value="380" /><span>mm</span>
+              </div></label
+            >
+          </div>
+          <label id="measured" hidden
+            >바닥에서 눈까지
+            <div class="field">
+              <input id="eyeH" type="number" inputmode="numeric" value="1100" /><span>mm</span>
+            </div></label
+          >
+          <div class="reading">
+            <svg aria-hidden="true"><use href="#i-eye" /></svg><span id="eyeLabel">예상 눈높이</span
+            ><b id="eyeResult"></b>
+          </div>
+        </section>
+        <section id="distancePanel">
+          <div class="title">
+            <h2>
+              <svg aria-hidden="true"><use href="#i-scan-line" /></svg>시청 거리
+            </h2>
+            <button class="textlink" id="swap">
+              거실 폭으로 추정<svg aria-hidden="true"><use href="#i-arrow-left-right" /></svg>
+            </button>
+          </div>
+          <label id="distanceField"
+            >눈에서 화면까지
+            <div class="field">
+              <input id="distance" type="number" value="3440" inputmode="numeric" /><span>mm</span>
+            </div></label
+          >
+          <label id="widthField" hidden
+            >거실 폭 (추정 거리 = 폭 − 360 mm)
+            <div class="field">
+              <input id="roomWidth" type="number" value="3800" inputmode="numeric" /><span>mm</span>
+            </div></label
+          >
+          <button id="sizes" class="compare">
+            <svg aria-hidden="true"><use href="#i-scaling" /></svg>거리별 TV 크기 비교<span id="angle"></span
+            ><svg aria-hidden="true"><use href="#i-chevron-right" /></svg>
+          </button>
+        </section>
+      </form>
+      <footer>
+        <svg aria-hidden="true"><use href="#i-shield-check" /></svg>모든 높이는 바닥 기준입니다. 실제 타공
+        위치는 TV와 브래킷의 설치 도면을 확인하세요.
+      </footer>
+    </main>
+    <dialog id="dialog" aria-labelledby="heading">
+      <div class="title">
+        <h2 id="heading"></h2>
+        <button id="close" aria-label="닫기">
+          <svg aria-hidden="true"><use href="#i-x" /></svg>
+        </button>
+      </div>
+      <div id="content"></div>
+    </dialog>
+    <template id="method">
+      <h3>높이의 기준</h3>
+      <p>
+        앉아서 정면을 볼 때 눈과 TV 중심이 나란한 위치에서 시작합니다. 자세와 선호에 따라 ‘높이 조절’로 바꿀
+        수 있어요.
+      </p>
+      <p>
+        추정 눈높이 = 키(mm) × 0.43 + 앉은 좌면 높이. 0.43은 이 앱의 근삿값으로, 체형이나 자세에 따라 실제
+        값과 다릅니다. 바닥에서는 좌면을 0으로 봅니다.
+      </p>
+      <h3>치수와 한계</h3>
+      <p>
+        16:9 화면에 1인치 = 25.4mm를 적용합니다. 자동 세로는 테두리를 제외한 화면 기준입니다. 정확한 상하단
+        위치를 보려면 스탠드를 뺀 제품 높이를 입력하세요. 위아래 테두리는 대칭으로 가정합니다.
+      </p>
+      <p>
+        TV가 바닥이나 천장 밖으로 나가면 가장 가까운 범위로 보정합니다. 가구, 환기 여백, 벽 너비와 벽체 강도는
+        계산에 포함되지 않습니다. 거실 사진과 측면도는 이해를 돕기 위한 예시입니다.
+      </p>
+      <h3>참고 자료</h3>
+      <a href="https://www.samsung.com/us/support/answer/ANS10006945/" target="_blank" rel="noopener"
+        >삼성전자 · 앉은 눈높이 측정 ↗</a
+      >
+      <a
+        href="https://www.samsung.com/sec/tvs/tv-buying-guide/what-size-tv-should-i-get/"
+        target="_blank"
+        rel="noopener"
+        >삼성전자 · TV 크기와 시청 거리 ↗</a
+      >
+    </template>
+    <template id="how">
+      <h3>소파에 평소처럼 앉아 보세요.</h3>
+      <p>
+        발을 편하게 두고 정면을 바라봅니다. 다른 사람이 바닥에서 눈동자 중심까지 수직으로 재면 더 정확해요. 그
+        값을 ‘눈높이 실측’에 입력하세요.
+      </p>
+      <h3>혼자 측정한다면</h3>
+      <p>
+        앉은 상태에서 바닥부터 엉덩이가 닿는 좌면까지의 높이를 재세요. 쿠션이 눌린 상태의 높이와 키로 눈높이를
+        추정합니다. 좌식이면 ‘바닥’을 선택하세요.
+      </p>
+      <p>
+        시청 거리는 평소 앉는 자리에서 TV 화면까지의 수평 거리입니다. 거실 폭으로 추정할 때 빼는 360mm는 벽과
+        시청자 사이 여유를 가정한 예시입니다.
+      </p>
+    </template>
+  </body>
 </html>
